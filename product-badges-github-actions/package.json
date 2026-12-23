@@ -1,0 +1,8 @@
+{
+	"name": "starsell-product-badges",
+	"private": true,
+	"type": "module",
+	"scripts": { "badges": "bun badges.ts", "push": "starsell push theme" },
+	"dependencies": { "@startappil/starsell": "^0.1.0" },
+	"devDependencies": { "@types/bun": "latest" }
+}

@@ -1,0 +1,32 @@
+body {
+	margin: 0;
+	padding: 24px;
+	font: 14px/1.5 system-ui, sans-serif;
+	color: #1c1f26;
+	background: #fff;
+}
+h1 {
+	margin: 0 0 16px;
+	font-size: 20px;
+}
+article {
+	padding-block: 16px;
+	border-block-end: 1px solid #e6e8ec;
+}
+article p {
+	margin: 4px 0 12px;
+	white-space: pre-line;
+	overflow-wrap: anywhere;
+}
+small {
+	color: #626975;
+}
+button {
+	margin-inline-end: 8px;
+	padding: 6px 12px;
+	border: 1px solid #cfd3da;
+	border-radius: 6px;
+	background: #fff;
+	font: inherit;
+	cursor: pointer;
+}

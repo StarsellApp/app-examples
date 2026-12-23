@@ -1,0 +1,19 @@
+name: Badges
+on:
+  schedule:
+    - cron: '0 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  badges:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install
+      - run: bun run badges
+        env:
+          STARSELL_STORE: ${{ vars.STARSELL_STORE }}
+          STARSELL_APP_ID: ${{ vars.STARSELL_APP_ID }}
+          STARSELL_APP_SECRET: ${{ secrets.STARSELL_APP_SECRET }}

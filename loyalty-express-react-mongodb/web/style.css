@@ -1,0 +1,33 @@
+body {
+	margin: 0;
+	padding: 24px;
+	font: 14px/1.5 system-ui, sans-serif;
+	color: #1c1f26;
+	background: #fff;
+}
+h1 {
+	margin: 0 0 16px;
+	font-size: 20px;
+}
+table {
+	width: 100%;
+	border-collapse: collapse;
+}
+th,
+td {
+	padding: 10px 12px;
+	border-block-end: 1px solid #e6e8ec;
+	text-align: start;
+}
+th {
+	color: #626975;
+	font-weight: 500;
+}
+button {
+	border: 0;
+	padding: 0;
+	background: none;
+	color: #1f5fd6;
+	font: inherit;
+	cursor: pointer;
+}

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Sales by product</title>
+		<style>
+			body { margin: 0; padding: 24px; font: 14px/1.5 system-ui, sans-serif; color: #1c1f26; background: #fff; }
+			header { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-block-end: 16px; }
+			h1 { margin: 0; margin-inline-end: auto; font-size: 20px; }
+			select, button { padding: 6px 12px; border: 1px solid #cfd3da; border-radius: 6px; background: #fff; font: inherit; }
+			table { width: 100%; border-collapse: collapse; }
+			th, td { padding: 10px 12px; border-block-end: 1px solid #e6e8ec; text-align: start; }
+			th { color: #626975; font-weight: 500; }
+			td:not(:first-child) { font-variant-numeric: tabular-nums; }
+		</style>
+	</head>
+	<body>
+		<header>
+			<h1>Sales by product</h1>
+			<select id="days" aria-label="Period">
+				<option value="7">Last 7 days</option>
+				<option value="30" selected>Last 30 days</option>
+				<option value="90">Last 90 days</option>
+			</select>
+			<button type="button" id="csv" disabled>Download CSV</button>
+		</header>
+		<p id="note" role="status">Loading...</p>
+		<table hidden>
+			<thead><tr><th>Product</th><th>Units</th><th>Sales</th></tr></thead>
+			<tbody></tbody>
+		</table>
+		<script type="module" src="/page.js"></script>
+	</body>
+</html>

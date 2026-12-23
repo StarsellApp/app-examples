@@ -1,0 +1,60 @@
+import { appFetch, defineSection, type SectionProps, text, useState } from 'starsell'
+
+export const section = defineSection({
+	name: { en: 'Loyalty points', he: 'נקודות מועדון' },
+	settings: {
+		heading: text({ label: { en: 'Heading', he: 'כותרת' }, default: { en: 'Your points', he: 'הנקודות שלך' } }),
+		button: text({
+			label: { en: 'Button', he: 'כפתור' },
+			default: { en: 'Turn 100 points into a discount', he: 'המרת 100 נקודות להנחה' },
+		}),
+		done: text({ label: { en: 'Before the code', he: 'לפני הקוד' }, default: { en: 'Your code:', he: 'הקוד שלך:' } }),
+		failed: text({
+			label: { en: 'When it fails', he: 'כשזה נכשל' },
+			default: { en: 'That did not work. Try again in a minute.', he: 'זה לא עבד. אפשר לנסות שוב בעוד דקה.' },
+		}),
+	},
+	presets: [{ name: { en: 'Loyalty points', he: 'נקודות מועדון' } }],
+})
+
+export default ({ settings }: SectionProps<typeof section>) => {
+	const [points, setPoints] = useState(Number(customer?.apps.loyalty.points ?? 0))
+	const [code, setCode] = useState('')
+	const [busy, setBusy] = useState(false)
+	const [failed, setFailed] = useState(false)
+	if (!customer) return null
+
+	const redeem = async () => {
+		setBusy(true)
+		setFailed(false)
+		const { ok, data } = await appFetch('loyalty/redeem', { method: 'POST' })
+		setBusy(false)
+		if (!ok) return setFailed(true)
+		setPoints(data.points)
+		setCode(data.code)
+	}
+
+	return (
+		<section class="section">
+			<div class="page-width">
+				<h2>{settings.heading}</h2>
+				<p>
+					{points} {customer.apps.loyalty.level ? `(${customer.apps.loyalty.level})` : ''}
+				</p>
+				{points >= 100 && (
+					<button type="button" class="button" disabled={busy} onClick={redeem}>
+						{settings.button}
+					</button>
+				)}
+				<div aria-live="polite">
+					{code && (
+						<p>
+							{settings.done} <strong dir="ltr">{code}</strong>
+						</p>
+					)}
+					{failed && <p>{settings.failed}</p>}
+				</div>
+			</div>
+		</section>
+	)
+}

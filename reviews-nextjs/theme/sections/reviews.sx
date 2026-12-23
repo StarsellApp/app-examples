@@ -1,0 +1,108 @@
+import { appFetch, defineSection, type SectionProps, text, useEffect, useState } from 'starsell'
+
+export const section = defineSection({
+	name: { en: 'Reviews', he: 'ביקורות' },
+	settings: {
+		heading: text({ label: { en: 'Heading', he: 'כותרת' }, default: { en: 'Reviews', he: 'ביקורות' } }),
+		empty: text({
+			label: { en: 'With no reviews', he: 'כשאין ביקורות' },
+			default: { en: 'No reviews yet.', he: 'אין עדיין ביקורות.' },
+		}),
+		rating: text({ label: { en: 'Rating field', he: 'שדה הדירוג' }, default: { en: 'Rating', he: 'דירוג' } }),
+		words: text({ label: { en: 'Text field', he: 'שדה הטקסט' }, default: { en: 'Your review', he: 'הביקורת שלך' } }),
+		send: text({ label: { en: 'Button', he: 'כפתור' }, default: { en: 'Send review', he: 'שליחת ביקורת' } }),
+		thanks: text({
+			label: { en: 'After sending', he: 'אחרי השליחה' },
+			default: { en: 'Thanks. It shows here once the store approves it.', he: 'תודה. היא תוצג כאן אחרי אישור החנות.' },
+		}),
+		failed: text({
+			label: { en: 'When it fails', he: 'כשזה נכשל' },
+			default: { en: 'It was not sent. Try again.', he: 'הביקורת לא נשלחה. אפשר לנסות שוב.' },
+		}),
+	},
+	presets: [{ name: { en: 'Reviews', he: 'ביקורות' } }],
+})
+
+interface Review {
+	id: number
+	name: string
+	rating: number
+	text: string
+}
+
+export default ({ settings }: SectionProps<typeof section>) => {
+	const [reviews, setReviews] = useState<Review[]>([])
+	const [rating, setRating] = useState('5')
+	const [words, setWords] = useState('')
+	const [note, setNote] = useState('')
+	const [busy, setBusy] = useState(false)
+	const id = product?.id
+
+	useEffect(() => {
+		if (id) appFetch(`reviews/${id}`).then(({ ok, data }) => ok && setReviews(data.reviews))
+	}, [id])
+
+	if (!product) return null
+
+	const send = async (e: Event) => {
+		e.preventDefault()
+		setBusy(true)
+		const { ok } = await appFetch(`reviews/${id}`, { json: { rating: Number(rating), text: words } })
+		setBusy(false)
+		if (ok) setWords('')
+		setNote(ok ? settings.thanks : settings.failed)
+	}
+
+	return (
+		<section class="section">
+			<div class="page-width">
+				<h2>
+					{settings.heading} {product.apps.reviews.rating ? `${product.apps.reviews.rating}/5` : ''}
+				</h2>
+				{reviews.length === 0 && <p>{settings.empty}</p>}
+				{reviews.map(r => (
+					<article key={r.id}>
+						<strong>
+							{r.name}, {r.rating}/5
+						</strong>
+						<p dir="auto">{r.text}</p>
+					</article>
+				))}
+				{customer && (
+					<form onSubmit={send}>
+						<p>
+							<label>
+								{settings.rating}{' '}
+								<select value={rating} onChange={e => setRating(e.currentTarget.value)}>
+									{['5', '4', '3', '2', '1'].map(n => (
+										<option key={n} value={n}>
+											{n}
+										</option>
+									))}
+								</select>
+							</label>
+						</p>
+						<p>
+							<label>
+								{settings.words}
+								<br />
+								<textarea
+									required
+									maxLength={2000}
+									rows={4}
+									style="width: 100%; max-width: 40rem"
+									value={words}
+									onInput={e => setWords(e.currentTarget.value)}
+								/>
+							</label>
+						</p>
+						<button type="submit" class="button" disabled={busy}>
+							{settings.send}
+						</button>
+						<p aria-live="polite">{note}</p>
+					</form>
+				)}
+			</div>
+		</section>
+	)
+}

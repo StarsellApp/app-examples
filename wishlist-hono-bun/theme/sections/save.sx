@@ -1,0 +1,39 @@
+import { appFetch, defineSection, type SectionProps, text, useEffect, useState } from 'starsell'
+
+export const section = defineSection({
+	name: { en: 'Save to wishlist', he: 'שמירה לרשימת המשאלות' },
+	settings: {
+		save: text({ label: { en: 'Button', he: 'כפתור' }, default: { en: 'Save for later', he: 'שמירה לאחר כך' } }),
+		saved: text({ label: { en: 'When saved', he: 'כשנשמר' }, default: { en: 'Saved', he: 'נשמר' } }),
+	},
+	presets: [{ name: { en: 'Save to wishlist', he: 'שמירה לרשימת המשאלות' } }],
+})
+
+export default ({ settings }: SectionProps<typeof section>) => {
+	const [saved, setSaved] = useState(false)
+	const [busy, setBusy] = useState(false)
+	const id = product?.id
+
+	useEffect(() => {
+		if (id && customer) appFetch('wishlist').then(({ ok, data }) => ok && setSaved(data.ids.includes(id)))
+	}, [id])
+
+	if (!product || !customer) return null
+
+	const toggle = async () => {
+		setBusy(true)
+		const { ok, data } = await appFetch(`wishlist/${id}`, { method: saved ? 'DELETE' : 'PUT' })
+		setBusy(false)
+		if (ok) setSaved(data.wished)
+	}
+
+	return (
+		<section class="section">
+			<div class="page-width">
+				<button type="button" class="button" aria-pressed={saved} disabled={busy} onClick={toggle}>
+					{saved ? settings.saved : settings.save}
+				</button>
+			</div>
+		</section>
+	)
+}
